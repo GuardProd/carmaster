@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101010">
+  <meta name="application-name" content="Car Master">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Car Master в Москве. Шиномонтаж, диагностика и ремонт автомобилей. Адрес, телефон и онлайн-запись.">
+  <meta property="og:title" content="Car Master — онлайн-запись в автосервис">
+  <meta property="og:description" content="Car Master в Москве. Шиномонтаж, диагностика и ремонт автомобилей. Адрес, телефон и онлайн-запись.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:image" content="./assets/workshop.webp">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Car Master">
+  <title>Car Master — онлайн-запись в автосервис</title>
+  <link rel="icon" href="./assets/brand.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="preload" href="./assets/workshop.webp" as="image">
+  <link rel="stylesheet" href="./src/styles.css">
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">К содержанию</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="./" aria-label="Car Master, главная">
+        <img src="./assets/brand.svg" alt="" width="42" height="42">
+        <span><strong data-shop="name">Car Master</strong><small>Автосервис</small></span>
+      </a>
+      <nav class="nav-links" aria-label="Основное меню">
+        <a href="#services">Услуги</a><a href="#garage">Фотографии</a><a href="#contact">Контакты</a>
+      </nav>
+      <button class="button button-outline install-action" type="button" data-install>
+        <span data-icon="download"></span><span>Установить<span class="desktop-label"> приложение</span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <img class="hero-photo" src="./assets/workshop.webp" width="1080" height="1440" alt="" fetchpriority="high">
+      <div class="shell hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow hero-label"><span></span><span data-shop="label">Автосервис в Москве</span></p>
+          <h1 id="hero-title">Автосервис<br> <em>Car Master</em></h1>
+          <p class="hero-description" data-shop="description">Шиномонтаж, диагностика и ремонт автомобиля. Выберите услугу и время визита. Стоимость мастер рассчитает после осмотра.</p>
+          <button class="button button-primary" type="button" data-book disabled><span data-icon="calendar"></span>Записаться онлайн</button>
+          <a class="button button-primary" data-booking-phone href="tel:+79258191917" hidden><span data-icon="phone"></span>Позвонить в сервис</a>
+          <p id="booking-state" class="form-error" role="status" hidden></p>
+        </div>
+      </div>
+    </section>
+
+    <div class="facts">
+      <div class="shell facts-inner">
+        <div class="fact"><span class="fact-icon" data-icon="pin"></span><div><span class="fact-label">Местоположение</span><a data-map href="https://yandex.ru/maps/?text=Car%20Master%2C%20%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0%2C%20%D0%90%D0%BB%D1%82%D1%83%D1%84%D1%8C%D0%B5%D0%B2%D1%81%D0%BA%D0%BE%D0%B5%20%D1%88%D0%BE%D1%81%D1%81%D0%B5%2C%2018%2C%20%D0%BA%D0%BE%D1%80%D0%BF%D1%83%D1%81%201" target="_blank" rel="noopener noreferrer"><span data-shop="location">г. Москва, Алтуфьевское шоссе, д. 18, к. 1</span><span data-icon="external"></span></a></div></div>
+        <div class="fact"><span class="fact-icon" data-icon="clock"></span><div><span class="fact-label">График работы</span><strong data-shop="hours"> Понедельник — воскресенье. Круглосуточно, без выходных</strong></div></div>
+        <div class="fact"><span class="fact-icon" data-icon="phone"></span><div><span class="fact-label">Связь с сервисом</span><a href="tel:+79258191917" data-phone><span data-shop="phone">+7 (925) 819-19-17</span></a></div></div>
+      </div>
+    </div>
+
+    <section class="shell section" id="services" aria-labelledby="services-title">
+      <div class="section-heading">
+        <div><h2 id="services-title">Услуги автосервиса</h2></div>
+        <p data-services-note>Стоимость работ определяется после осмотра автомобиля.</p>
+      </div>
+      <div class="service-grid" id="service-list"></div>
+      <noscript><p>Для выбора услуги включите JavaScript в браузере.</p></noscript>
+    </section>
+
+    <section class="shell section gallery-section" id="garage" aria-labelledby="garage-title">
+      <div class="section-heading">
+        <h2 id="garage-title">Фото автосервиса</h2>
+        <p data-gallery-note></p>
+      </div>
+      <div class="gallery-grid" id="gallery-list"></div>
+      <button class="button button-outline gallery-toggle" type="button" aria-controls="gallery-list" aria-expanded="false" hidden>Все фотографии</button>
+    </section>
+
+    <section class="shell section contact-section" id="contact" aria-labelledby="contact-title">
+      <div class="contact-card">
+        <div><p class="eyebrow">На связи</p><h2 id="contact-title">Контакты</h2><p data-shop="contactNote">Малярные работы в сервисе не выполняются.</p></div>
+        <div class="contact-links">
+          <a class="button button-outline" data-map href="https://yandex.ru/maps/?text=Car%20Master%2C%20%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0%2C%20%D0%90%D0%BB%D1%82%D1%83%D1%84%D1%8C%D0%B5%D0%B2%D1%81%D0%BA%D0%BE%D0%B5%20%D1%88%D0%BE%D1%81%D1%81%D0%B5%2C%2018%2C%20%D0%BA%D0%BE%D1%80%D0%BF%D1%83%D1%81%201" target="_blank" rel="noopener noreferrer"><span data-icon="pin"></span><span>Открыть карту</span></a>
+          <a class="button button-outline" data-phone href="tel:+79258191917"><span data-icon="phone"></span><span data-shop="phone">+7 (925) 819-19-17</span></a>
+          <a class="button button-outline" data-messenger target="_blank" rel="noopener noreferrer" hidden>Написать в мессенджер</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <a class="brand" href="./"><img src="./assets/brand.svg" alt="" width="36" height="36"><strong data-shop="name">Car Master</strong></a>
+      <a href="./privacy.html" data-privacy>Политика конфиденциальности</a>
+      <a class="button button-outline" href="/admin">Кабинет менеджера</a>
+    </div>
+  </footer>
+  <nav class="mobile-nav" aria-label="Навигация приложения">
+    <a href="#main" aria-current="location"><span data-icon="home"></span>Главная</a>
+    <a href="#services"><span data-icon="wrench"></span>Услуги</a>
+    <a href="#contact"><span data-icon="pin"></span>Контакты</a>
+  </nav>
+
+  <dialog class="dialog" id="booking-dialog" aria-labelledby="booking-title">
+    <div class="dialog-panel">
+      <div class="dialog-header"><h2 id="booking-title" tabindex="-1">Запись онлайн</h2><button class="icon-button" type="button" data-close aria-label="Закрыть"><span data-icon="close"></span></button></div>
+      <p class="step-count" id="booking-count"></p>
+      <ol class="step-indicator" id="booking-steps" aria-label="Этапы записи"></ol>
+      <div id="booking-content"></div>
+    </div>
+  </dialog>
+  <dialog class="dialog install-dialog" id="install-dialog" aria-labelledby="install-title">
+    <div class="dialog-panel">
+      <div class="dialog-header"><h2 id="install-title">Установка приложения</h2><button class="icon-button" type="button" data-close aria-label="Закрыть"><span data-icon="close"></span></button></div>
+      <div id="install-content"></div>
+      <button class="button button-primary dialog-done" type="button" data-close>Понятно</button>
+    </div>
+  </dialog>
+  <dialog class="dialog gallery-dialog" id="gallery-dialog" aria-labelledby="gallery-title-dialog">
+    <div class="dialog-panel">
+      <div class="dialog-header"><h2 id="gallery-title-dialog">Фотография</h2><button class="icon-button" type="button" data-close aria-label="Закрыть"><span data-icon="close"></span></button></div>
+      <img id="gallery-preview" alt="">
+    </div>
+  </dialog>
+</body>
+</html>

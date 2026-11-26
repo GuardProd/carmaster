@@ -1,0 +1,4 @@
+project_id = "car-master"
+
+[functions.book]
+verify_jwt = false

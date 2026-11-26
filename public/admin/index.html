@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101010">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Кабинет менеджера — Car Master</title>
+  <link rel="icon" href="/assets/brand.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/styles.css">
+  <link rel="stylesheet" href="/admin/styles.css">
+  <script type="module" src="/admin/app.js"></script>
+</head>
+<body class="manager-page">
+  <header class="manager-header">
+    <div class="shell manager-header-inner">
+      <a class="brand" href="/"><img src="/assets/brand.svg" alt="" width="40" height="40"><span><strong id="manager-shop">Car Master</strong><small>Кабинет менеджера</small></span></a>
+      <div class="manager-header-actions">
+        <a class="button button-outline" id="manager-storefront" href="/"><span data-icon="home"></span><span>Витрина</span></a>
+        <button id="sign-out" class="button button-outline" type="button" hidden>Выйти</button>
+      </div>
+    </div>
+  </header>
+  <main class="shell manager-main">
+    <section class="manager-login" id="sign-in-panel" aria-labelledby="login-title">
+      <div class="manager-login-image" aria-hidden="true"></div>
+      <div class="manager-login-content">
+        <h1 id="login-title">Вход в кабинет</h1>
+        <p id="login-description">Управляйте записями, услугами и настройками своего автосервиса.</p>
+        <form id="sign-in-form" class="manager-form">
+          <label>Электронная почта<input class="field" type="email" name="email" autocomplete="username" required></label>
+          <label>Пароль<input class="field" type="password" name="password" autocomplete="current-password" required></label>
+          <button class="button button-primary" type="submit">Войти</button>
+          <button class="button button-outline" id="recover-open" type="button" hidden>Забыли пароль?</button>
+        </form>
+        <form id="recover-form" class="manager-form" hidden>
+          <label>Электронная почта<input class="field" type="email" name="email" autocomplete="username" required></label>
+          <button class="button button-primary" type="submit">Отправить ссылку</button>
+          <button class="button button-outline" type="button" data-back-to-login>Вернуться ко входу</button>
+        </form>
+        <form id="new-password-form" class="manager-form" hidden>
+          <label>Новый пароль<input class="field" type="password" name="password" autocomplete="new-password" required minlength="6"></label>
+          <label>Повторите новый пароль<input class="field" type="password" name="confirmation" autocomplete="new-password" required minlength="6"></label>
+          <button class="button button-primary" type="submit">Сохранить пароль</button>
+          <button class="button button-outline" type="button" data-back-to-login>Вернуться ко входу</button>
+        </form>
+        <button id="demo-enter" class="button button-primary" type="button" hidden>Войти в демо-кабинет</button>
+        <a class="button button-outline manager-account-login" id="guest-login" href="/admin?mode=manager" hidden>Войти как менеджер</a>
+        <p class="manager-message" id="login-message" role="status" hidden></p>
+      </div>
+    </section>
+    <div id="manager-panel" class="manager-layout" hidden>
+      <nav class="manager-nav" aria-label="Разделы кабинета">
+        <button type="button" class="manager-tab" data-tab="bookings"><span data-icon="calendar"></span>Записи</button>
+        <button type="button" class="manager-tab" data-tab="hours"><span data-icon="clock"></span>График</button>
+        <button type="button" class="manager-tab" data-tab="services"><span data-icon="wrench"></span>Услуги</button>
+        <button type="button" class="manager-tab" data-tab="photos"><span data-icon="photos"></span>Фото</button>
+        <button type="button" class="manager-tab" data-tab="profile" aria-label="Автосервис"><span data-icon="pin"></span>Сервис</button>
+        <button type="button" class="manager-tab" data-tab="qr"><span data-icon="qr"></span>QR-код</button>
+      </nav>
+      <section class="manager-body" aria-labelledby="manager-title">
+        <div class="manager-heading"><h1 id="manager-title" tabindex="-1"></h1><div id="section-actions"></div></div>
+        <p id="demo-notice" class="manager-message" hidden>Деморежим. Изменения видны на витрине в этом браузере. Для пробных записей используйте вымышленные контакты.</p>
+        <p class="manager-message" id="manager-message" role="status" hidden></p>
+        <div id="manager-push" class="manager-actions" hidden>
+          <button class="button button-outline" type="button">Включить уведомления</button>
+          <p class="manager-note" role="status"></p>
+        </div>
+        <div id="manager-content"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

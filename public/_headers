@@ -1,0 +1,12 @@
+/*
+  X-Robots-Tag: noindex, nofollow
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+/sw.js
+  Cache-Control: no-cache
+/src/supabase-config.js
+  Cache-Control: no-cache
+/admin
+  Cache-Control: no-store
+/admin/*
+  Cache-Control: no-store
