@@ -2,7 +2,7 @@ const escape = (value) => String(value).replace(/[&<>"']/g, ch =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch])
 const serviceUrl = (item) => '/uslugi/' + item.id + '/'
 const fullUrl = (site, url) => new URL(url, site).href
-const price = 'Стоимость работ определяем после осмотра автомобиля.'
+const price = 'Стоимость зависит от автомобиля и объёма работ. После осмотра согласуем цену до начала ремонта.'
 const servicePrice = (item) => item.priceLabel || price
 const suppliesUrl = '/avtomasla/'
 const hoursText = 'Круглосуточно, без выходных'
@@ -43,13 +43,14 @@ function cards(items) {
   }).join('\n') + '</div>'
 }
 
-function hero(heading, description, config, photo, callLabel = 'Позвонить в Car Master') {
+function hero(heading, description, config, photo, callLabel = 'Позвонить в Car Master', highlight = '') {
   return `<section class="hero" aria-labelledby="page-title">
     <div class="shell hero-inner${photo ? ' with-photo' : ''}">
       <div>
         ${config.hours ? '<p class="eyebrow">' + hoursText + '</p>' : ''}
         <h1 id="page-title">${escape(heading)}</h1>
         <p class="lead">${escape(description)}</p>
+        ${highlight ? `<p class="eyebrow">${escape(highlight)}</p>` : ''}
         <div class="actions">${phone(config.shop, 'hero', callLabel)}${routeLink(config, 'hero')}</div>
       </div>
       ${photo ? images(photo, true) : ''}
@@ -71,9 +72,10 @@ export function makePages(config) {
     ...(hours ? ['Работаем круглосуточно, без выходных.'] : []),
     'Выполняем широкий спектр ремонтных работ, кроме малярных.',
     'Выезжаем на шиномонтаж в ближайшие районы. Другие выездные работы — по согласованию.',
-    'Моторные масла и фильтры можно подобрать и купить у нас.',
+    'Подберём запчасти, масла и фильтры под ваш автомобиль.',
+    'Согласуем стоимость работ после осмотра, до начала ремонта.',
   ]
-  const home = hero(homeHeading, homeIntro, config, media[0]) + `
+  const home = hero(homeHeading, homeIntro, config, media[0], undefined, 'Запчасти, масла и фильтры в наличии') + `
     <section class="shell section" id="services"><h2>Популярные услуги</h2>
       ${cards(first)}<div class="actions"><a class="button" href="/uslugi/">Все услуги</a></div>
     </section>
@@ -87,7 +89,7 @@ export function makePages(config) {
       ${contactFacts(config)}<div class="actions">${routeLink(config, 'contacts')}<a class="button" href="/kontakty/">Контакты</a></div>
     </section>`
   const catalog = `<section class="shell section"><h1>Услуги автосервиса</h1>
-    <p class="lead">${price}</p><h2>Перечень услуг</h2>${cards([...first, ...services.filter(item => !first.includes(item))])}
+    <p class="lead">${price}</p><p class="eyebrow">Запчасти, масла и фильтры в наличии</p><h2>Перечень услуг</h2>${cards([...first, ...services.filter(item => !first.includes(item))])}
     <section class="retail-note"><h2>Масла и расходные материалы</h2><p>В сервисе можно купить моторные масла, антифриз и фильтры.</p><a href="/avtomasla/">Автомасла и расходные материалы в Алтуфьево</a></section>
     <div class="actions">${phone(shop, 'catalog', 'Позвонить в сервис')}</div>
   </section>`
@@ -111,8 +113,8 @@ export function makePages(config) {
   </div></section>`
   return [
     page('/', homeTitle, (hours ? 'Круглосуточный автосервис Car Master в Алтуфьево. ' : 'Автосервис Car Master в Алтуфьево. ') +
-      'Шиномонтаж, замена масла, сход-развал и диагностика ходовой. Телефон и маршрут.', homeHeading, 'home', home),
-    page('/uslugi/', 'Услуги автосервиса в Алтуфьево — Car Master', 'Услуги Car Master на Алтуфьевском шоссе: шиномонтаж, замена масла, диагностика и другие работы. Стоимость определяем после осмотра.', 'Услуги автосервиса', 'catalog', catalog),
+      'Шиномонтаж, замена масла и ремонт автомобилей. Запчасти, масла и фильтры в наличии. Телефон и маршрут.', homeHeading, 'home', home),
+    page('/uslugi/', 'Услуги автосервиса в Алтуфьево — Car Master', 'Услуги Car Master на Алтуфьевском шоссе: шиномонтаж, замена масла, диагностика и другие работы. Запчасти в наличии, стоимость согласуем после осмотра.', 'Услуги автосервиса', 'catalog', catalog),
     page('/kontakty/', 'Адрес, телефон и график Car Master — Алтуфьево', 'Контакты Car Master: Москва, Алтуфьевское шоссе, д. 18, к. 1. Телефон +7 (925) 819-19-17, график и маршрут.', 'Контакты Car Master', 'contacts', contact),
     page(suppliesUrl, suppliesHeading + ' — Car Master', 'Моторные масла, антифриз и фильтры в Car Master на Алтуфьевском шоссе. Уточните наличие и стоимость по телефону.', suppliesHeading, 'retail', supplies),
     ...[...detail.values()].map(item => {
