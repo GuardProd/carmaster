@@ -1,0 +1,11 @@
+{
+  "name": "Car Master",
+  "address": "г. Москва, Алтуфьевское шоссе, д. 18, к. 1",
+  "locality": "Москва",
+  "streetAddress": "Алтуфьевское шоссе, д. 18, к. 1",
+  "phone": "+79258191917",
+  "phoneDisplay": "+7 (925) 819-19-17",
+  "hoursConfirmed": false,
+  "tireHoursConfirmed": false,
+  "photos": []
+}

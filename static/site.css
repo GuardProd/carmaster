@@ -1,0 +1,72 @@
+:root {
+  color-scheme: dark;
+  --ink: #f7f5f1;
+  --muted: #c5b9ba;
+  --accent: #ff5266;
+  --panel: #1c1718;
+  --line: #4a363a;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: #101010;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; line-height: 1.55; }
+a { color: inherit; text-underline-offset: .2em; }
+a:hover { text-decoration-thickness: .14em; }
+:focus-visible { outline: 2px solid #ff9caa; outline-offset: 4px; }
+img { display: block; max-width: 100%; height: auto; }
+h1, h2, h3, p { margin: 0 0 .65em; }
+h1, h2, h3 { line-height: 1.1; overflow-wrap: anywhere; }
+h1 { max-width: 18ch; font-size: clamp(2.05rem, 5.9vw, 4.35rem); letter-spacing: -.055em; }
+h2 { font-size: clamp(1.45rem, 3vw, 2.15rem); letter-spacing: -.035em; }
+h3 { font-size: 1.12rem; }
+p { color: var(--muted); }
+.shell { width: min(72rem, calc(100% - 2rem)); margin-inline: auto; }
+.skip { position: absolute; z-index: 5; top: .4rem; left: 1rem; padding: .65rem; background: #101010; transform: translateY(-160%); }
+.skip:focus { transform: none; }
+.header, .footer { border-color: var(--line); border-style: solid; border-width: 0 0 1px; }
+.footer { border-width: 1px 0 0; }
+.header-inner, .footer-inner { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; padding-block: .65rem; }
+.brand { display: inline-flex; align-items: center; gap: .65rem; font-weight: 750; text-decoration: none; }
+.brand img { width: 38px; }
+.nav { display: flex; align-items: center; gap: .3rem 1rem; flex-wrap: wrap; }
+.nav a { display: inline-flex; min-height: 44px; align-items: center; }
+.nav a[aria-current] { color: #ffa4b0; }
+.hero { border-bottom: 1px solid var(--line); background: radial-gradient(ellipse at 85% 8%, #3a1c23, transparent 66%), #171113; }
+.hero-inner { display: grid; gap: 1.5rem; align-items: center; padding-block: clamp(2.4rem, 7vw, 5.75rem); }
+.hero-media { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 1rem; }
+.eyebrow { color: #ff9caa; font-size: .9rem; font-weight: 700; }
+.lead { max-width: 56ch; font-size: clamp(1rem, 2.15vw, 1.2rem); }
+.actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.25rem; align-items: center; }
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: .58rem 1rem; border: 1px solid #84616a; border-radius: .7rem; text-decoration: none; white-space: normal; text-align: center; font-weight: 720; }
+.button:hover { background: #38282c; }
+.button.primary { background: var(--accent); color: #170b0e; border-color: var(--accent); }
+.button.primary:hover { background: #ff8493; }
+.section { padding-block: clamp(1.75rem, 5vw, 3.6rem); }
+.section + .section { border-top: 1px solid var(--line); }
+.facts, .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .8rem; }
+.fact, .card { background: var(--panel); border: 1px solid var(--line); border-radius: .85rem; padding: 1rem; min-width: 0; overflow-wrap: anywhere; }
+.fact span { display: block; color: var(--muted); }
+.fact a, .card h3 a { display: inline-flex; align-items: center; min-height: 44px; }
+.card h3 { margin-bottom: .25rem; }
+.card p:last-child, .fact dd { margin: 0; }
+.breadcrumbs { padding-top: 1rem; }
+.breadcrumbs ol { display: flex; flex-wrap: wrap; gap: .3rem; list-style: none; padding: 0; margin: 0; color: var(--muted); font-size: .9rem; }
+.breadcrumbs li+li::before { content: "/"; margin-inline: .3rem .45rem; }
+.readable { max-width: 68ch; }
+address { font-style: normal; }
+.footer-inner a { padding-block: .45rem; }
+.fixed-call { display: none; }
+@media (min-width: 50rem) {
+  .hero-inner.with-photo { grid-template-columns: 1.15fr .85fr; }
+}
+@media (max-width: 42rem) {
+  body { padding-bottom: calc(4.3rem + env(safe-area-inset-bottom)); }
+  .fixed-call { display: flex; justify-content: center; position: fixed; z-index: 2; inset: auto 0 0; padding: .45rem 1rem calc(.45rem + env(safe-area-inset-bottom)); background: #171113; border-top: 1px solid var(--line); }
+  .fixed-call .button { width: min(100%, 29rem); }
+  .hero-media { order: 1; }
+}
+
+.advantages { padding-left: 1.25rem; margin: 0; }
+.advantages li + li { margin-top: .35rem; }
+.retail-note { margin-top: 1.4rem; }

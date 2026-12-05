@@ -1,0 +1,228 @@
+const escape = (value) => String(value).replace(/[&<>"']/g, ch =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch])
+const serviceUrl = (item) => '/uslugi/' + item.id + '/'
+const fullUrl = (site, url) => new URL(url, site).href
+const price = 'Стоимость работ определяем после осмотра автомобиля.'
+const servicePrice = (item) => item.priceLabel || price
+const suppliesUrl = '/avtomasla/'
+const hoursText = 'Круглосуточно, без выходных'
+
+const page = (url, title, description, heading, kind, content, options = {}) =>
+  ({ url, title, description, heading, kind, content, ...options })
+
+function phone(shop, placement, label = shop.phoneDisplay, style = 'button primary') {
+  return '<a class="' + style + '" href="tel:' + escape(shop.phone) +
+    '" data-goal="phone_click" data-placement="' + placement + '">' + escape(label) + '</a>'
+}
+
+function routeLink(config, placement) {
+  return '<a class="button" href="' + escape(config.route) +
+    '" data-goal="route_click" data-placement="' + placement +
+    '" target="_blank" rel="noopener noreferrer">Построить маршрут</a>'
+}
+
+function contactFacts(config) {
+  const { shop, hours } = config
+  return `<dl class="facts">
+    <div class="fact"><dt>Адрес</dt><dd><address>${escape(shop.address)}</address></dd></div>
+    <div class="fact"><dt>График</dt><dd>${hours ? hoursText : 'Уточните время визита по телефону'}</dd></div>
+    <div class="fact"><dt>Телефон</dt><dd>${phone(shop, 'contacts', shop.phoneDisplay, 'contact-phone')}</dd></div>
+  </dl>`
+}
+
+function images(photo, hero = false) {
+  return `<img src="/assets/${escape(photo.file)}" alt="${escape(photo.alt)}" width="${photo.width}" height="${photo.height}"
+    ${hero ? 'class="hero-media" fetchpriority="high"' : 'loading="lazy"'}>`
+}
+
+function cards(items) {
+  return '<div class="cards">' + items.map(item => {
+    const name = escape(item.name)
+    const title = item.page ? '<a href="' + serviceUrl(item) + '">' + name + '</a>' : name
+    return `<article class="card"><h3>${title}</h3><p>${escape(item.description)}</p>${item.priceLabel ? `<p>${escape(item.priceLabel)}</p>` : ''}</article>`
+  }).join('\n') + '</div>'
+}
+
+function hero(heading, description, config, photo, callLabel = 'Позвонить в Car Master') {
+  return `<section class="hero" aria-labelledby="page-title">
+    <div class="shell hero-inner${photo ? ' with-photo' : ''}">
+      <div>
+        ${config.hours ? '<p class="eyebrow">' + hoursText + '</p>' : ''}
+        <h1 id="page-title">${escape(heading)}</h1>
+        <p class="lead">${escape(description)}</p>
+        <div class="actions">${phone(config.shop, 'hero', callLabel)}${routeLink(config, 'hero')}</div>
+      </div>
+      ${photo ? images(photo, true) : ''}
+    </div>
+  </section>`
+}
+
+export function makePages(config) {
+  const { shop, services, hours, media, counter } = config
+  const detail = new Map(services.filter(item => item.page).map(item => [item.id, item]))
+  const first = ['shinomontazh', 'zamena-masla', 'shod-razval', 'diagnostika-hodovoy'].map(id => {
+    if (!detail.has(id)) throw new Error('Missing priority service: ' + id)
+    return detail.get(id)
+  })
+  const homeHeading = hours ? 'Круглосуточный автосервис в Алтуфьево' : 'Автосервис в Алтуфьево'
+  const homeTitle = hours ? 'Круглосуточный автосервис в Алтуфьево — Car Master' : 'Автосервис в Алтуфьево — Car Master'
+  const homeIntro = 'Шиномонтаж, замена масла, сход-развал и диагностика ходовой на Алтуфьевском шоссе.'
+  const advantages = [
+    ...(hours ? ['Работаем круглосуточно, без выходных.'] : []),
+    'Выполняем широкий спектр ремонтных работ, кроме малярных.',
+    'Выезжаем на шиномонтаж в ближайшие районы. Другие выездные работы — по согласованию.',
+    'Моторные масла и фильтры можно подобрать и купить у нас.',
+  ]
+  const home = hero(homeHeading, homeIntro, config, media[0]) + `
+    <section class="shell section" id="services"><h2>Популярные услуги</h2>
+      ${cards(first)}<div class="actions"><a class="button" href="/uslugi/">Все услуги</a></div>
+    </section>
+    <section class="shell section"><h2>Что доступно в Car Master</h2>
+      <ul class="advantages">${advantages.map(value => '<li>' + escape(value) + '</li>').join('')}</ul>
+      <div class="actions"><a href="/uslugi/vyezdnoy-shinomontazh/">Выездной шиномонтаж</a><a href="/avtomasla/">Масла и расходники</a></div>
+    </section>
+    ${media.length > 1 ? '<section class="shell section"><h2>Фото автосервиса</h2><div class="cards">' +
+      media.slice(1).map(photo => images(photo)).join('\n') + '</div></section>' : ''}
+    <section class="shell section" id="contact"><h2>Как добраться</h2>
+      ${contactFacts(config)}<div class="actions">${routeLink(config, 'contacts')}<a class="button" href="/kontakty/">Контакты</a></div>
+    </section>`
+  const catalog = `<section class="shell section"><h1>Услуги автосервиса</h1>
+    <p class="lead">${price}</p><h2>Перечень услуг</h2>${cards([...first, ...services.filter(item => !first.includes(item))])}
+    <section class="retail-note"><h2>Масла и расходные материалы</h2><p>В сервисе можно купить моторные масла, антифриз и фильтры.</p><a href="/avtomasla/">Автомасла и расходные материалы в Алтуфьево</a></section>
+    <div class="actions">${phone(shop, 'catalog', 'Позвонить в сервис')}</div>
+  </section>`
+  const contact = `<section class="shell section"><h1>Контакты Car Master</h1>
+    <h2>Адрес, телефон и график</h2>${contactFacts(config)}
+    <div class="actions">${phone(shop, 'contacts', 'Позвонить в сервис')}${routeLink(config, 'contacts')}</div>
+  </section>`
+  const suppliesHeading = 'Автомасла и расходные материалы в Алтуфьево'
+  const supplies = hero(suppliesHeading, 'Моторные масла, антифриз и фильтры можно приобрести непосредственно в Car Master.', config, undefined, 'Уточнить наличие и стоимость') + `
+    <section class="shell section"><div class="readable">
+      <h2>Что можно купить в автосервисе</h2>
+      <p>Позвоните перед визитом, чтобы уточнить наличие подходящего масла, антифриза или фильтра и его стоимость.</p>
+      <p>Если вам нужна <a href="/uslugi/zamena-masla/">замена масла</a>, при наличии подходящих позиций расходники можно купить на месте. По вопросам других <a href="/uslugi/zamena-masla/#tehnicheskie-zhidkosti">технических жидкостей</a> уточните условия у мастера.</p>
+    </div></section>`
+  const privacy = `<section class="shell section"><div class="readable"><h1>Конфиденциальность</h1>
+    <p>Этот сайт публикует сведения об автосервисе и способы связи. Веб-форм для отправки контактных данных на сайте нет.</p>
+    ${counter ? '<p>Яндекс Метрика измеряет посещения и нажатия на кнопки звонка и маршрута. События содержат тип страницы, место ссылки и код услуги. Вебвизор отключён.</p>' : ''}
+    <p>При посещении хостинг может записывать технические данные в журналы доступа. При открытии маршрута дальнейшую работу карты определяют правила Яндекса.</p>
+    <p>По вопросам, связанным с сайтом, свяжитесь с автосервисом.</p>
+    <div class="actions">${phone(shop, 'privacy')}</div>
+  </div></section>`
+  return [
+    page('/', homeTitle, (hours ? 'Круглосуточный автосервис Car Master в Алтуфьево. ' : 'Автосервис Car Master в Алтуфьево. ') +
+      'Шиномонтаж, замена масла, сход-развал и диагностика ходовой. Телефон и маршрут.', homeHeading, 'home', home),
+    page('/uslugi/', 'Услуги автосервиса в Алтуфьево — Car Master', 'Услуги Car Master на Алтуфьевском шоссе: шиномонтаж, замена масла, диагностика и другие работы. Стоимость определяем после осмотра.', 'Услуги автосервиса', 'catalog', catalog),
+    page('/kontakty/', 'Адрес, телефон и график Car Master — Алтуфьево', 'Контакты Car Master: Москва, Алтуфьевское шоссе, д. 18, к. 1. Телефон +7 (925) 819-19-17, график и маршрут.', 'Контакты Car Master', 'contacts', contact),
+    page(suppliesUrl, suppliesHeading + ' — Car Master', 'Моторные масла, антифриз и фильтры в Car Master на Алтуфьевском шоссе. Уточните наличие и стоимость по телефону.', suppliesHeading, 'retail', supplies),
+    ...[...detail.values()].map(item => {
+      const tire24 = config.tireHours && item.id === 'shinomontazh'
+      const heading = (tire24 ? 'Круглосуточный шиномонтаж' : item.name) + ' в Алтуфьево'
+      const title = tire24 ? 'Шиномонтаж 24 часа в Алтуфьево — Car Master' : item.page.title
+      const intro = item.description
+      const description = tire24 ? 'Шиномонтаж 24 часа на Алтуфьевском шоссе. Сезонная замена и балансировка колёс в Car Master. Телефон и маршрут.' : item.page.description
+      const related = item.page.related.map(id => detail.get(id)).filter(Boolean)
+      const content = hero(heading, intro, config) + `
+        <section class="shell section"><div class="readable"><h2>Перед визитом</h2><p>${escape(item.page.detail)}</p>
+          <p>${escape(servicePrice(item))}</p><address>${escape(shop.address)}</address></div></section>
+        ${item.id === 'zamena-masla' ? '<section class="shell section" id="tehnicheskie-zhidkosti"><div class="readable"><h2>Масла, фильтры и технические жидкости</h2><p>В сервисе можно купить <a href="/avtomasla/">масло, фильтр или антифриз</a>. Возможность замены других технических жидкостей уточните у мастера.</p></div></section>' : ''}
+        <section class="shell section"><h2>Другие услуги сервиса</h2>${cards(related)}</section>`
+      return page(serviceUrl(item), title, description, heading, 'service', content, { service: item })
+    }),
+    page('/privacy.html', 'Конфиденциальность — Car Master', 'Сведения о работе сайта и контакты Car Master.', 'Конфиденциальность', 'privacy', privacy, { utility: true }),
+    page('/404.html', 'Страница не найдена — Car Master', 'Вернитесь в каталог услуг автосервиса Car Master.', 'Страница не найдена', 'error',
+      '<section class="shell section"><h1>Страница не найдена</h1><p>Адрес мог измениться.</p><a class="button" href="/uslugi/">Перейти к услугам</a></section>', { utility: true }),
+  ]
+}
+
+function crumbItems(item) {
+  if (item.kind === 'home' || item.utility) return []
+  return [
+    { name: 'Главная', url: '/' },
+    ...(item.service ? [{ name: 'Услуги', url: '/uslugi/' }] : []),
+    { name: item.service?.name || item.heading, url: item.url },
+  ]
+}
+
+function breadcrumbs(crumbs) {
+  if (!crumbs.length) return ''
+  return '<nav class="shell breadcrumbs" aria-label="Хлебные крошки"><ol>' +
+    crumbs.map((crumb, i) => i === crumbs.length - 1 ? '<li aria-current="page">' + escape(crumb.name) + '</li>' :
+      '<li><a href="' + escape(crumb.url) + '">' + escape(crumb.name) + '</a></li>').join('') + '</ol></nav>'
+}
+
+function schema(item, config, crumbs) {
+  const { shop, site, hours, media } = config
+  const provider = {
+    '@type': 'AutoRepair',
+    '@id': fullUrl(site, '/#car-master'),
+    name: shop.name,
+    url: site.href,
+    telephone: shop.phone,
+    address: { '@type': 'PostalAddress', streetAddress: shop.streetAddress, addressLocality: shop.locality, addressCountry: 'RU' },
+  }
+  if (media.length) provider.image = fullUrl(site, '/assets/' + media[0].file)
+  if (hours) {
+    provider.openingHoursSpecification = {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+      opens: '00:00',
+      closes: '23:59',
+    }
+  }
+  const graph = [provider]
+  if (item.service) graph.push({
+    '@type': 'Service',
+    name: item.service.name,
+    description: item.service.description,
+    url: fullUrl(site, item.url),
+    provider: { '@id': provider['@id'] },
+  })
+  if (crumbs.length) graph.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map((crumb, i) => ({ '@type': 'ListItem', position: i + 1, name: crumb.name, item: fullUrl(site, crumb.url) })),
+  })
+  return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('<', '\\u003c')
+}
+
+export function render(item, config) {
+  const canonical = fullUrl(config.site, item.url)
+  const crumbs = crumbItems(item)
+  const nav = [['/', 'Главная'], ['/uslugi/', 'Услуги'], ['/avtomasla/', 'Масла и фильтры'], ['/kontakty/', 'Контакты']].map(([href, name]) =>
+    '<a href="' + href + '"' + (href === item.url ? ' aria-current="page"' : '') + '>' + name + '</a>').join('')
+  return `<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101010">
+  <title>${escape(item.title)}</title>
+  <meta name="description" content="${escape(item.description)}">
+  ${(item.utility || !config.production) ? '<meta name="robots" content="noindex, nofollow">' : ''}
+  ${!item.utility ? '<link rel="canonical" href="' + escape(canonical) + '">' : ''}
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="${escape(item.title)}">
+  <meta property="og:description" content="${escape(item.description)}">
+  <meta property="og:url" content="${escape(canonical)}">
+  ${config.media[0] ? '<meta property="og:image" content="' + escape(fullUrl(config.site, '/assets/' + config.media[0].file)) + '">' : ''}
+  <link rel="icon" href="/assets/brand.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/site.css">
+  ${!item.utility ? '<script type="application/ld+json">' + schema(item, config, crumbs) + '</script>' : ''}
+  ${config.counter ? '<script defer src="/analytics.js" data-counter="' + config.counter + '"></script>' : ''}
+</head>
+<body data-page="${item.kind}"${item.service ? ' data-service="' + escape(item.service.id) + '"' : ''}>
+  <a class="skip" href="#main">К содержанию</a>
+  <header class="header"><div class="shell header-inner">
+    <a class="brand" href="/" aria-label="Car Master, главная"><img src="/assets/brand.svg" alt="" width="38" height="38">Car Master</a>
+    <nav class="nav" aria-label="Основное меню">${nav}</nav>
+  </div></header>
+  <main id="main">${breadcrumbs(crumbs)}${item.content}</main>
+  <footer class="footer"><div class="shell footer-inner">
+    <a href="/kontakty/">${escape(config.shop.address)}</a>
+    <a href="/privacy.html">Конфиденциальность</a>
+  </div></footer>
+  <div class="fixed-call">${phone(config.shop, 'mobile_bar', 'Позвонить: ' + config.shop.phoneDisplay)}</div>
+</body>
+</html>`
+}

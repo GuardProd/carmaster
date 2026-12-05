@@ -1,0 +1,8 @@
+# Replace SITE_URL with the approved HTTPS origin before any Netlify deployment.
+# This file is outside dist/ and is never activated by the build.
+/              SITE_URL/              301!
+/index.html    SITE_URL/              301!
+/contacts      SITE_URL/kontakty/     301!
+/kontakty/     SITE_URL/kontakty/     301!
+/uslugi/       SITE_URL/uslugi/       301!
+/privacy.html  SITE_URL/privacy.html  301!
