@@ -90,8 +90,27 @@ await write('robots.txt', production ? 'User-agent: *\nAllow: /\nSitemap: ' + si
   : 'User-agent: *\nDisallow: /\n')
 
 const noindex = production ? '' : '<IfModule mod_headers.c>\nHeader always set X-Robots-Tag "noindex, nofollow"\n</IfModule>\n'
+const canonicalOrigin = production ? site.origin : ''
+const rewrite = [
+  'RewriteEngine On',
+  'RewriteCond %{THE_REQUEST} "\\s/+[^?\\s]*index\\.html[?\\s]" [NC]',
+  'RewriteRule ^(.*\\/)?index\\.html$ ' + canonicalOrigin + '/$1 [R=301,L,NE]',
+]
+
+if (production) {
+  rewrite.push(
+    'RewriteCond %{REQUEST_FILENAME} -d',
+    'RewriteRule ^(.*[^/])$ ' + site.origin + '/$1/ [R=301,L]',
+  )
+  if (!site.hostname.startsWith('www.')) {
+    const wwwHost = ('www.' + site.hostname).replaceAll('.', '\\.')
+    rewrite.push(
+      'RewriteCond %{HTTP_HOST} ^' + wwwHost + '(?::(?:80|443))?$ [NC]',
+      'RewriteRule ^ ' + site.origin + '%{REQUEST_URI} [R=301,L,NE]',
+    )
+  }
+}
+
 await write('.htaccess', 'DirectoryIndex index.html\nErrorDocument 404 /404.html\n' +
-  '<IfModule mod_rewrite.c>\nRewriteEngine On\n' +
-  'RewriteCond %{THE_REQUEST} "\\s/+[^?\\s]*index\\.html[?\\s]" [NC]\n' +
-  'RewriteRule ^(.*\\/)?index\\.html$ /$1 [R=301,L,NE]\n</IfModule>\n' + noindex)
+  '<IfModule mod_rewrite.c>\n' + rewrite.join('\n') + '\n</IfModule>\n' + noindex)
 console.log('Built ' + pages.length + ' pages for ' + site.origin + (production ? ' (indexable)' : ' (preview, noindex)'))
