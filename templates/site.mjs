@@ -7,6 +7,14 @@ const servicePrice = (item) => item.priceLabel || price
 const suppliesUrl = '/avtomasla/'
 const hoursText = 'Круглосуточно, без выходных'
 
+const benefitIcons = {
+  "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>",
+  "repair": "<path d=\"M14 6a4 4 0 0 0-5 5L4 16a2.1 2.1 0 0 0 3 3l5-5a4 4 0 0 0 5-5l-3 2-2-2 2-3Z\"/>",
+  "mobile": "<path d=\"M3 15v-4h12V7h3l3 4v4h-2m-6 0h-3m-4 0H3\"/><path d=\"M15 11h6\"/><circle cx=\"8\" cy=\"16\" r=\"2\"/><circle cx=\"16\" cy=\"16\" r=\"2\"/>",
+  "supplies": "<path d=\"m5 8 7-4 7 4v8l-7 4-7-4V8Zm0 0 7 4 7-4m-7 4v8m-4-14 7 4\"/>",
+  "price": "<path d=\"M7 4h10v16l-2.5-1.5L12 20l-2.5-1.5L7 20V4Zm3 5h4m-4 4h4\"/>"
+}
+
 const page = (url, title, description, heading, kind, content, options = {}) =>
   ({ url, title, description, heading, kind, content, ...options })
 
@@ -35,12 +43,31 @@ function images(photo, hero = false) {
     ${hero ? 'class="hero-media" fetchpriority="high"' : 'loading="lazy"'}>`
 }
 
-function cards(items) {
+function cards(items, placement = 'related') {
   return '<div class="cards">' + items.map(item => {
     const name = escape(item.name)
-    const title = item.page ? '<a href="' + serviceUrl(item) + '">' + name + '</a>' : name
-    return `<article class="card"><h3>${title}</h3><p>${escape(item.description)}</p>${item.priceLabel ? `<p>${escape(item.priceLabel)}</p>` : ''}</article>`
+    const anchor = 'service-' + item.id
+    const catalogLink = placement === 'home' ? '/uslugi/#' + anchor : ''
+    const href = item.page ? serviceUrl(item) : catalogLink
+    const title = href ? '<a href="' + href + '">' + name + '</a>' : name
+    const id = placement === 'catalog' ? ' id="' + anchor + '"' : ''
+    return `<article class="card"${id}><h3>${title}</h3><p>${escape(item.description)}</p>${item.priceLabel ? `<p>${escape(item.priceLabel)}</p>` : ''}</article>`
   }).join('\n') + '</div>'
+}
+
+function benefitCards(hours) {
+  const items = [
+    ...(hours ? [{ icon: 'clock', title: 'Работаем 24/7', description: 'Круглосуточно, без выходных.' }] : []),
+    { icon: 'repair', title: 'Ремонт и обслуживание', description: 'Выполняем широкий спектр ремонтных работ, кроме малярных.' },
+    { icon: 'mobile', title: 'Выездная помощь', description: 'Шиномонтаж в ближайших районах. Другие работы — по согласованию.', link: ['/uslugi/vyezdnoy-shinomontazh/', 'Выездной шиномонтаж'] },
+    { icon: 'supplies', title: 'Запчасти и расходники', description: 'Запчасти, масла и фильтры в наличии.', link: ['/avtomasla/', 'Масла и расходники'] },
+    { icon: 'price', title: 'Стоимость заранее', description: 'После осмотра согласуем цену до начала ремонта.' },
+  ]
+  return items.map(({ icon, title, description, link }) => `<li class="benefit-card${icon === 'clock' ? ' benefit-card-primary' : ''}">
+    <span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${benefitIcons[icon]}</svg></span>
+    <h3>${escape(title)}</h3><p>${escape(description)}</p>
+    ${link ? '<a href="' + link[0] + '">' + escape(link[1]) + '</a>' : ''}
+  </li>`).join('\n')
 }
 
 function hero(heading, description, config, { photo, callLabel = 'Позвонить в Car Master', highlight = '', showLocation = false } = {}) {
@@ -68,27 +95,18 @@ function hero(heading, description, config, { photo, callLabel = 'Позвони
 export function makePages(config) {
   const { shop, services, hours, media, counter } = config
   const detail = new Map(services.filter(item => item.page).map(item => [item.id, item]))
-  const first = ['shinomontazh', 'zamena-masla', 'shod-razval', 'diagnostika-hodovoy'].map(id => {
-    if (!detail.has(id)) throw new Error('Missing priority service: ' + id)
-    return detail.get(id)
-  })
   const homeHeading = hours ? 'Круглосуточный автосервис в Алтуфьево' : 'Автосервис в Алтуфьево'
   const homeTitle = hours ? 'Круглосуточный автосервис в Алтуфьево — Car Master' : 'Автосервис в Алтуфьево — Car Master'
-  const homeIntro = 'Шиномонтаж, замена масла, сход-развал и диагностика ходовой на Алтуфьевском шоссе.'
-  const advantages = [
-    ...(hours ? ['Работаем круглосуточно, без выходных.'] : []),
-    'Выполняем широкий спектр ремонтных работ, кроме малярных.',
-    'Выезжаем на шиномонтаж в ближайшие районы. Другие выездные работы — по согласованию.',
-    'Подберём запчасти, масла и фильтры под ваш автомобиль.',
-    'Согласуем стоимость работ после осмотра, до начала ремонта.',
-  ]
+  const homeIntro = 'Шиномонтаж, замена масла и ГРМ, сход-развал на Алтуфьевском шоссе.'
   const home = hero(homeHeading, homeIntro, config, { photo: media[0], showLocation: true, highlight: 'Запчасти, масла и фильтры в наличии' }) + `
     <section class="shell section" id="services"><h2>Популярные услуги</h2>
-      ${cards(first)}<div class="actions"><a class="button" href="/uslugi/">Все услуги</a></div>
+      ${cards(services.slice(0, 4), 'home')}<div class="actions"><a class="button" href="/uslugi/">Все услуги</a></div>
     </section>
-    <section class="shell section"><h2>Что доступно в Car Master</h2>
-      <ul class="advantages">${advantages.map(value => '<li>' + escape(value) + '</li>').join('')}</ul>
-      <div class="actions"><a href="/uslugi/vyezdnoy-shinomontazh/">Выездной шиномонтаж</a><a href="/avtomasla/">Масла и расходники</a></div>
+    <section class="shell section" aria-labelledby="advantages-title">
+      <div class="advantages-panel">
+        <h2 id="advantages-title">Что доступно в <span>Car Master</span></h2>
+        <ul class="advantages">${benefitCards(hours)}</ul>
+      </div>
     </section>
     ${media.length > 1 ? '<section class="shell section"><h2>Фото автосервиса</h2><div class="cards">' +
       media.slice(1).map(photo => images(photo)).join('\n') + '</div></section>' : ''}
@@ -96,7 +114,7 @@ export function makePages(config) {
       ${contactFacts(config)}<div class="actions">${routeLink(config, 'contacts')}<a class="button" href="/kontakty/">Контакты</a></div>
     </section>`
   const catalog = `<section class="shell section"><h1>Услуги автосервиса</h1>
-    <p class="lead">${price}</p><p class="eyebrow">Запчасти, масла и фильтры в наличии</p><h2>Перечень услуг</h2>${cards([...first, ...services.filter(item => !first.includes(item))])}
+    <p class="lead">${price}</p><p class="eyebrow">Запчасти, масла и фильтры в наличии</p><h2>Перечень услуг</h2>${cards(services, 'catalog')}
     <section class="retail-note"><h2>Масла и расходные материалы</h2><p>В сервисе можно купить моторные масла, антифриз и фильтры.</p><a href="/avtomasla/">Автомасла и расходные материалы в Алтуфьево</a></section>
     <div class="actions">${phone(shop, 'catalog', 'Позвонить в сервис')}</div>
   </section>`
@@ -223,7 +241,7 @@ export function render(item, config) {
 <body data-page="${item.kind}"${item.service ? ' data-service="' + escape(item.service.id) + '"' : ''}>
   <a class="skip" href="#main">К содержанию</a>
   <header class="header"><div class="shell header-inner">
-    <a class="brand" href="/" aria-label="Car Master, главная"><img src="/assets/brand.svg" alt="" width="38" height="38">Car Master</a>
+    <a class="brand" href="/" aria-label="Car Master, главная"><img src="/assets/brand.svg" alt="" width="50" height="50"><span class="brand-name">Car Master</span></a>
     <nav class="nav" aria-label="Основное меню">${nav}</nav>
   </div></header>
   <main id="main">${breadcrumbs(crumbs)}${item.content}</main>

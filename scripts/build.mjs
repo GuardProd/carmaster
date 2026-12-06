@@ -72,7 +72,9 @@ for (const page of pages) {
   await write(filename, render(page, config))
 }
 await copyFile(path.join(root, 'static/site.css'), path.join(output, 'site.css'))
-await copyFile(path.join(root, 'static/assets/brand.svg'), path.join(output, 'assets/brand.svg'))
+for (const asset of ['brand.svg', 'dm-sans-bold.woff2', 'dm-sans-OFL.txt']) {
+  await copyFile(path.join(root, 'static/assets', asset), path.join(output, 'assets', asset))
+}
 if (counter) await copyFile(path.join(root, 'static/analytics.js'), path.join(output, 'analytics.js'))
 const webmasterVerificationFile = 'yandex_46a3bf385f982f0c.html'
 await copyFile(path.join(root, 'static', webmasterVerificationFile), path.join(output, webmasterVerificationFile))
