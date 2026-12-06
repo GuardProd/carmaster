@@ -16,15 +16,17 @@ if (!['http:', 'https:'].includes(site.protocol) || site.pathname !== '/' ||
     site.search || site.hash || site.username || site.password) {
   throw new Error('SITE_URL must be the root origin')
 }
-if (production && (site.protocol !== 'https:' || site.port ||
-    !/^[a-z0-9-]+\.[a-z0-9.-]+$/.test(site.hostname) ||
-    /(^|\.)localhost$|\.(test|invalid|example|netlify\.app)$|(^|\.)example\.(com|org|net)$/.test(site.hostname) ||
-    /^[\d.]+$/.test(site.hostname))) {
+const publicHttps = site.protocol === 'https:' && !site.port &&
+    /^[a-z0-9-]+\.[a-z0-9.-]+$/.test(site.hostname) &&
+    !/(^|\.)localhost$|\.(local|test|invalid|example|netlify\.app|tw1\.ru|tw1\.su|webtm\.ru)$|(^|\.)example\.(com|org|net)$/.test(site.hostname) &&
+    !/^[\d.]+$/.test(site.hostname)
+if (production && !publicHttps) {
   throw new Error('Indexable output requires an approved public HTTPS domain')
 }
 
-const counter = process.env.METRIKA_ID || ''
-if (counter && !/^[1-9]\d{0,11}$/.test(counter)) throw new Error('METRIKA_ID must be a positive numeric ID')
+const counterId = process.env.METRIKA_ID || ''
+if (counterId && !/^[1-9]\d{0,11}$/.test(counterId)) throw new Error('METRIKA_ID must be a positive numeric ID')
+const counter = publicHttps ? counterId : ''
 const confirmed = process.env.HOURS_CONFIRMED
 if (confirmed && !['0', '1'].includes(confirmed)) throw new Error('HOURS_CONFIRMED must be 0 or 1')
 const hours = confirmed ? confirmed === '1' : shop.hoursConfirmed === true

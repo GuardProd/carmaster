@@ -211,7 +211,7 @@ export function render(item, config) {
   <link rel="icon" href="/assets/brand.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/site.css">
   ${!item.utility ? '<script type="application/ld+json">' + schema(item, config, crumbs) + '</script>' : ''}
-  ${config.counter ? '<script defer src="/analytics.js" data-counter="' + config.counter + '"></script>' : ''}
+  ${config.counter ? '<script defer src="/analytics.js" data-counter="' + config.counter + '" data-origin="' + escape(config.site.origin) + '"></script>' : ''}
 </head>
 <body data-page="${item.kind}"${item.service ? ' data-service="' + escape(item.service.id) + '"' : ''}>
   <a class="skip" href="#main">К содержанию</a>
