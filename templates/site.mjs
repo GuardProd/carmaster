@@ -43,17 +43,24 @@ function cards(items) {
   }).join('\n') + '</div>'
 }
 
-function hero(heading, description, config, photo, callLabel = 'Позвонить в Car Master', highlight = '') {
+function hero(heading, description, config, { photo, callLabel = 'Позвонить в Car Master', highlight = '', showLocation = false } = {}) {
+  const { shop } = config
+  let side = ''
+  if (photo) side = images(photo, true)
+  else if (showLocation) side = `<div class="hero-location">
+    <span class="hero-location-label">Адрес сервиса</span>
+    <address><strong>${escape(shop.streetAddress)}</strong><span>${escape(shop.locality)}, ${escape(shop.postalCode)}</span></address>
+  </div>`
   return `<section class="hero" aria-labelledby="page-title">
-    <div class="shell hero-inner${photo ? ' with-photo' : ''}">
-      <div>
-        ${config.hours ? '<p class="eyebrow">' + hoursText + '</p>' : ''}
+    <div class="shell hero-inner${side ? ' with-side' : ''}">
+      <div class="hero-copy">
+        ${config.hours ? '<p class="hours-badge">' + hoursText + '</p>' : ''}
         <h1 id="page-title">${escape(heading)}</h1>
         <p class="lead">${escape(description)}</p>
         ${highlight ? `<p class="eyebrow">${escape(highlight)}</p>` : ''}
         <div class="actions">${phone(config.shop, 'hero', callLabel)}${routeLink(config, 'hero')}</div>
       </div>
-      ${photo ? images(photo, true) : ''}
+      ${side}
     </div>
   </section>`
 }
@@ -75,7 +82,7 @@ export function makePages(config) {
     'Подберём запчасти, масла и фильтры под ваш автомобиль.',
     'Согласуем стоимость работ после осмотра, до начала ремонта.',
   ]
-  const home = hero(homeHeading, homeIntro, config, media[0], undefined, 'Запчасти, масла и фильтры в наличии') + `
+  const home = hero(homeHeading, homeIntro, config, { photo: media[0], showLocation: true, highlight: 'Запчасти, масла и фильтры в наличии' }) + `
     <section class="shell section" id="services"><h2>Популярные услуги</h2>
       ${cards(first)}<div class="actions"><a class="button" href="/uslugi/">Все услуги</a></div>
     </section>
@@ -98,7 +105,7 @@ export function makePages(config) {
     <div class="actions">${phone(shop, 'contacts', 'Позвонить в сервис')}${routeLink(config, 'contacts')}</div>
   </section>`
   const suppliesHeading = 'Автомасла и расходные материалы в Алтуфьево'
-  const supplies = hero(suppliesHeading, 'Моторные масла, антифриз и фильтры можно приобрести непосредственно в Car Master.', config, undefined, 'Уточнить наличие и стоимость') + `
+  const supplies = hero(suppliesHeading, 'Моторные масла, антифриз и фильтры можно приобрести непосредственно в Car Master.', config, { callLabel: 'Уточнить наличие и стоимость' }) + `
     <section class="shell section"><div class="readable">
       <h2>Что можно купить в автосервисе</h2>
       <p>Позвоните перед визитом, чтобы уточнить наличие подходящего масла, антифриза или фильтра и его стоимость.</p>
@@ -115,7 +122,7 @@ export function makePages(config) {
     page('/', homeTitle, (hours ? 'Круглосуточный автосервис Car Master в Алтуфьево. ' : 'Автосервис Car Master в Алтуфьево. ') +
       'Шиномонтаж, замена масла и ремонт автомобилей. Запчасти, масла и фильтры в наличии. Телефон и маршрут.', homeHeading, 'home', home),
     page('/uslugi/', 'Услуги автосервиса в Алтуфьево — Car Master', 'Услуги Car Master на Алтуфьевском шоссе: шиномонтаж, замена масла, диагностика и другие работы. Запчасти в наличии, стоимость согласуем после осмотра.', 'Услуги автосервиса', 'catalog', catalog),
-    page('/kontakty/', 'Адрес, телефон и график Car Master — Алтуфьево', 'Контакты Car Master: Москва, Алтуфьевское шоссе, д. 18, к. 1. Телефон +7 (925) 819-19-17, график и маршрут.', 'Контакты Car Master', 'contacts', contact),
+    page('/kontakty/', 'Адрес, телефон и график Car Master — Алтуфьево', 'Контакты Car Master: ' + shop.address + '. Телефон ' + shop.phoneDisplay + ', график и маршрут.', 'Контакты Car Master', 'contacts', contact),
     page(suppliesUrl, suppliesHeading + ' — Car Master', 'Моторные масла, антифриз и фильтры в Car Master на Алтуфьевском шоссе. Уточните наличие и стоимость по телефону.', suppliesHeading, 'retail', supplies),
     ...[...detail.values()].map(item => {
       const tire24 = config.tireHours && item.id === 'shinomontazh'
@@ -161,7 +168,7 @@ function schema(item, config, crumbs) {
     name: shop.name,
     url: site.href,
     telephone: shop.phone,
-    address: { '@type': 'PostalAddress', streetAddress: shop.streetAddress, addressLocality: shop.locality, addressCountry: 'RU' },
+    address: { '@type': 'PostalAddress', streetAddress: shop.streetAddress, addressLocality: shop.locality, postalCode: shop.postalCode, addressCountry: 'RU' },
   }
   if (media.length) provider.image = fullUrl(site, '/assets/' + media[0].file)
   if (hours) {
@@ -197,7 +204,7 @@ export function render(item, config) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#101010">
+  <meta name="theme-color" content="#fffaf7">
   <title>${escape(item.title)}</title>
   <meta name="description" content="${escape(item.description)}">
   ${(item.utility || !config.production) ? '<meta name="robots" content="noindex, nofollow">' : ''}
