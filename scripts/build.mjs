@@ -74,7 +74,7 @@ for (const page of pages) {
 await copyFile(path.join(root, 'static/site.css'), path.join(output, 'site.css'))
 await copyFile(path.join(root, 'static/assets/brand.svg'), path.join(output, 'assets/brand.svg'))
 if (counter) await copyFile(path.join(root, 'static/analytics.js'), path.join(output, 'analytics.js'))
-const webmasterVerificationFile = 'yandex_368664746d13ff3f.html'
+const webmasterVerificationFile = 'yandex_46a3bf385f982f0c.html'
 await copyFile(path.join(root, 'static', webmasterVerificationFile), path.join(output, webmasterVerificationFile))
 for (const photo of media) await copyFile(photo.source, path.join(output, 'assets', photo.file))
 
