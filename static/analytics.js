@@ -28,5 +28,5 @@
       placement: link.dataset.placement || 'other',
       ...(service ? { service_slug: service } : {}),
     })
-  })
+  }, { capture: true })
 })()

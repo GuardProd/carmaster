@@ -7,5 +7,6 @@
   "phoneDisplay": "+7 (925) 819-19-17",
   "hoursConfirmed": false,
   "tireHoursConfirmed": false,
-  "photos": []
+  "photos": [],
+  "routeUrl": "https://yandex.ru/maps/?rtext=~55.858589%2C37.585494&rtt=auto"
 }

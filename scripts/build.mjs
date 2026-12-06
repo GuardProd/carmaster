@@ -37,7 +37,7 @@ const ids = services.map(service => service.id)
 if (ids.some(id => !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) || new Set(ids).size !== ids.length) throw new Error('Service IDs must be unique slugs')
 const map = new URL('https://yandex.ru/maps/')
 map.search = new URLSearchParams({ rtext: '~' + shop.address, rtt: 'auto' })
-const route = new URL(process.env.ROUTE_URL || map.href)
+const route = new URL(process.env.ROUTE_URL || shop.routeUrl || map.href)
 if (route.protocol !== 'https:' || route.username || route.password) throw new Error('ROUTE_URL must be HTTPS')
 
 const media = await Promise.all(shop.photos.map(async (photo) => {
