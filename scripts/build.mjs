@@ -87,11 +87,8 @@ await write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n' +
 await write('robots.txt', production ? 'User-agent: *\nAllow: /\nSitemap: ' + sitemap + '\n'
   : 'User-agent: *\nDisallow: /\n')
 
-const https = production ? '<IfModule mod_rewrite.c>\nRewriteEngine On\n' +
-  'RewriteCond %{HTTPS} !=on [OR]\nRewriteCond %{HTTP_HOST} !^' + site.hostname.replaceAll('.', '\\.') + '$ [NC]\n' +
-  'RewriteRule ^ https://' + site.hostname + '%{REQUEST_URI} [R=301,L,NE]\n</IfModule>\n' : ''
 const noindex = production ? '' : '<IfModule mod_headers.c>\nHeader always set X-Robots-Tag "noindex, nofollow"\n</IfModule>\n'
-await write('.htaccess', 'DirectoryIndex index.html\nErrorDocument 404 /404.html\n' + https +
+await write('.htaccess', 'DirectoryIndex index.html\nErrorDocument 404 /404.html\n' +
   '<IfModule mod_rewrite.c>\nRewriteEngine On\n' +
   'RewriteCond %{THE_REQUEST} "\\s/+[^?\\s]*index\\.html[?\\s]" [NC]\n' +
   'RewriteRule ^(.*\\/)?index\\.html$ /$1 [R=301,L,NE]\n</IfModule>\n' + noindex)
