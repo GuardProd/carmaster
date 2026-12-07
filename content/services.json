@@ -11,7 +11,8 @@
         "shod-razval",
         "diagnostika-hodovoy"
       ]
-    }
+    },
+    "priceLabel": "от 2 000 ₽"
   },
   {
     "id": "zamena-masla",
@@ -25,12 +26,14 @@
         "diagnostika-hodovoy",
         "shinomontazh"
       ]
-    }
+    },
+    "priceLabel": "от 1 500 ₽"
   },
   {
     "id": "zamena-grm",
     "name": "Замена ГРМ",
-    "description": "Уточните условия замены для вашей марки и модели автомобиля."
+    "description": "Уточните условия замены для вашей марки и модели автомобиля.",
+    "priceLabel": "от 7 000 ₽"
   },
   {
     "id": "shod-razval",
@@ -44,7 +47,8 @@
         "diagnostika-hodovoy",
         "shinomontazh"
       ]
-    }
+    },
+    "priceLabel": "от 2 000 ₽"
   },
   {
     "id": "dvigatel",
@@ -63,7 +67,8 @@
         "vyezdnye-uslugi",
         "shinomontazh"
       ]
-    }
+    },
+    "priceLabel": "от 2 500 ₽ за выезд"
   },
   {
     "id": "diagnostika-hodovoy",
@@ -77,7 +82,8 @@
         "shod-razval",
         "shinomontazh"
       ]
-    }
+    },
+    "priceLabel": "от 1 000 ₽"
   },
   {
     "id": "remont-hodovoy",
@@ -86,18 +92,21 @@
   },
   {
     "id": "diagnostika-elektroniki",
-    "name": "Диагностика электроники",
-    "description": "Поиск неисправностей в электронных системах автомобиля."
+    "name": "Диагностика автоэлектрики",
+    "description": "Поиск неисправностей в электрооборудовании автомобиля.",
+    "priceLabel": "от 500 ₽"
   },
   {
     "id": "zamena-gofry-glushitelya",
     "name": "Замена гофры глушителя",
-    "description": "После осмотра выхлопной системы мастер предложит подходящий ремонт."
+    "description": "После осмотра выхлопной системы мастер предложит подходящий ремонт.",
+    "priceLabel": "от 5 000 ₽"
   },
   {
     "id": "kondicioner",
     "name": "Заправка кондиционеров",
-    "description": "Заправка автомобильного кондиционера."
+    "description": "Заправка автомобильного кондиционера.",
+    "priceLabel": "от 3 000 ₽"
   },
   {
     "id": "remont-far",
@@ -117,6 +126,36 @@
         "diagnostika-hodovoy"
       ]
     }
+  },
+  {
+    "id": "kompyuternaya-diagnostika",
+    "name": "Компьютерная диагностика",
+    "description": "Считывание ошибок электронных блоков автомобиля.",
+    "priceLabel": "от 500 ₽"
+  },
+  {
+    "id": "zamena-tormoznyh-kolodok",
+    "name": "Замена тормозных колодок",
+    "description": "Замена колодок передней или задней оси.",
+    "priceLabel": "от 1 000 ₽"
+  },
+  {
+    "id": "zamena-tormoznyh-diskov",
+    "name": "Замена тормозных дисков",
+    "description": "Замена изношенных тормозных дисков.",
+    "priceLabel": "от 1 500 ₽"
+  },
+  {
+    "id": "zamena-antifriza",
+    "name": "Замена антифриза",
+    "description": "Замена охлаждающей жидкости. Антифриз можно приобрести в сервисе.",
+    "priceLabel": "от 2 000 ₽"
+  },
+  {
+    "id": "zamena-akkumulyatora",
+    "name": "Замена аккумулятора",
+    "description": "Снятие старого и установка нового аккумулятора.",
+    "priceLabel": "от 500 ₽"
   },
   {
     "id": "drugie-raboty",

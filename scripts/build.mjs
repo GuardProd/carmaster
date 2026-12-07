@@ -1,6 +1,7 @@
 import { readFile, writeFile, mkdir, copyFile, stat, rm, lstat } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
+import { createHash } from 'node:crypto'
 import { makePages, render } from '../templates/site.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
@@ -8,6 +9,9 @@ const output = path.resolve(root, 'dist')
 const readJson = async (file) => JSON.parse(await readFile(path.join(root, file), 'utf8'))
 const shop = await readJson('content/shop.json')
 const services = await readJson('content/services.json')
+const productGroups = await readJson('content/products.json')
+const css = await readFile(path.join(root, 'static/site.css'))
+const cssVersion = createHash('sha256').update(css).digest('hex').slice(0, 12)
 const production = process.env.SITE_INDEXABLE === '1'
 const configuredUrl = process.env.SITE_URL
 if (production && !configuredUrl) throw new Error('Set SITE_URL for an indexable build')
@@ -40,7 +44,7 @@ map.search = new URLSearchParams({ rtext: '~' + shop.address, rtt: 'auto' })
 const route = new URL(process.env.ROUTE_URL || shop.routeUrl || map.href)
 if (route.protocol !== 'https:' || route.username || route.password) throw new Error('ROUTE_URL must be HTTPS')
 
-const media = await Promise.all(shop.photos.map(async (photo) => {
+async function loadImage(photo) {
   if (!/^[a-z0-9][a-z0-9_-]*\.(avif|webp|jpe?g|png)$/i.test(photo.file) ||
       !photo.alt?.trim() || !Number.isInteger(photo.width) || photo.width < 1 ||
       !Number.isInteger(photo.height) || photo.height < 1) {
@@ -49,9 +53,14 @@ const media = await Promise.all(shop.photos.map(async (photo) => {
   const source = path.join(root, 'static/assets', photo.file)
   if (!(await stat(source)).isFile()) throw new Error('Missing image: ' + photo.file)
   return { ...photo, source }
-}))
+}
 
-const config = { shop, services, hours, tireHours, route: route.href, site, production, counter, media }
+const media = await Promise.all(shop.photos.map(loadImage))
+const products = await Promise.all(productGroups.map(async group => ({
+  ...group,
+  products: await Promise.all(group.products.map(loadImage)),
+})))
+const config = { shop, services, hours, tireHours, route: route.href, site, production, counter, media, products, cssVersion }
 const pages = makePages(config)
 const existing = await lstat(output).catch(error => {
   if (error.code !== 'ENOENT') throw error
@@ -71,14 +80,17 @@ for (const page of pages) {
   const filename = page.url.endsWith('/') ? page.url.slice(1) + 'index.html' : page.url.slice(1)
   await write(filename, render(page, config))
 }
-await copyFile(path.join(root, 'static/site.css'), path.join(output, 'site.css'))
+await write('site.css', css)
+if (products.length) await copyFile(path.join(root, 'static/product-carousel.js'), path.join(output, 'product-carousel.js'))
 for (const asset of ['brand.svg', 'dm-sans-bold.woff2', 'dm-sans-OFL.txt']) {
   await copyFile(path.join(root, 'static/assets', asset), path.join(output, 'assets', asset))
 }
 if (counter) await copyFile(path.join(root, 'static/analytics.js'), path.join(output, 'analytics.js'))
 const webmasterVerificationFile = 'yandex_46a3bf385f982f0c.html'
 await copyFile(path.join(root, 'static', webmasterVerificationFile), path.join(output, webmasterVerificationFile))
-for (const photo of media) await copyFile(photo.source, path.join(output, 'assets', photo.file))
+for (const photo of [...media, ...products.flatMap(group => group.products)]) {
+  await copyFile(photo.source, path.join(output, 'assets', photo.file))
+}
 
 const sitemap = new URL('/sitemap.xml', site).href
 const xml = (value) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;')

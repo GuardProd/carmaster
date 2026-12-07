@@ -3,7 +3,6 @@ const escape = (value) => String(value).replace(/[&<>"']/g, ch =>
 const serviceUrl = (item) => '/uslugi/' + item.id + '/'
 const fullUrl = (site, url) => new URL(url, site).href
 const price = 'Стоимость зависит от автомобиля и объёма работ. После осмотра согласуем цену до начала ремонта.'
-const servicePrice = (item) => item.priceLabel || price
 const suppliesUrl = '/avtomasla/'
 const hoursText = 'Круглосуточно, без выходных'
 
@@ -43,6 +42,24 @@ function images(photo, hero = false) {
     ${hero ? 'class="hero-media" fetchpriority="high"' : 'loading="lazy"'}>`
 }
 
+function productCarousel(group) {
+  const slug = escape(group.id)
+  const titleId = 'product-title-' + slug
+  const trackId = 'product-track-' + slug
+  return `<section class="product-group" aria-labelledby="${titleId}">
+    <div class="product-group-head">
+      <h3 id="${titleId}">${escape(group.title)}</h3>
+      <div class="carousel-controls" data-carousel-controls hidden>
+        <button type="button" aria-controls="${trackId}" aria-label="${escape(group.title)}: назад" data-carousel-step="-1"><span aria-hidden="true">←</span></button>
+        <button type="button" aria-controls="${trackId}" aria-label="${escape(group.title)}: вперёд" data-carousel-step="1"><span aria-hidden="true">→</span></button>
+      </div>
+    </div>
+    <ul class="product-track" id="${trackId}" tabindex="0" aria-labelledby="${titleId}">
+      ${group.products.map(product => `<li class="product-card">${images(product)}<p>${escape(product.name)}</p></li>`).join('\n')}
+    </ul>
+  </section>`
+}
+
 function cards(items, placement = 'related') {
   return '<div class="cards">' + items.map(item => {
     const name = escape(item.name)
@@ -51,7 +68,8 @@ function cards(items, placement = 'related') {
     const href = item.page ? serviceUrl(item) : catalogLink
     const title = href ? '<a href="' + href + '">' + name + '</a>' : name
     const id = placement === 'catalog' ? ' id="' + anchor + '"' : ''
-    return `<article class="card"${id}><h3>${title}</h3><p>${escape(item.description)}</p>${item.priceLabel ? `<p>${escape(item.priceLabel)}</p>` : ''}</article>`
+    const priceText = item.priceLabel || (item.id === 'vyezdnye-uslugi' ? 'По согласованию' : 'После осмотра')
+    return `<article class="card"${id}><h3>${title}</h3><p>${escape(item.description)}</p><p class="card-price">${escape(priceText)}</p></article>`
   }).join('\n') + '</div>'
 }
 
@@ -115,7 +133,7 @@ export function makePages(config) {
     </section>`
   const catalog = `<section class="shell section"><h1>Услуги автосервиса</h1>
     <p class="lead">${price}</p><p class="eyebrow">Запчасти, масла и фильтры в наличии</p><h2>Перечень услуг</h2>${cards(services, 'catalog')}
-    <section class="retail-note"><h2>Масла и расходные материалы</h2><p>В сервисе можно купить моторные масла, антифриз и фильтры.</p><a href="/avtomasla/">Автомасла и расходные материалы в Алтуфьево</a></section>
+    <section class="retail-note"><h2>Масла, антифриз и фильтры в наличии</h2><p>Запчасти и расходники можно купить в автосервисе.</p><a href="/avtomasla/#assortiment">Посмотреть масла и антифризы</a></section>
     <div class="actions">${phone(shop, 'catalog', 'Позвонить в сервис')}</div>
   </section>`
   const contact = `<section class="shell section"><h1>Контакты Car Master</h1>
@@ -124,10 +142,18 @@ export function makePages(config) {
   </section>`
   const suppliesHeading = 'Автомасла и расходные материалы в Алтуфьево'
   const supplies = hero(suppliesHeading, 'Моторные масла, антифриз и фильтры можно приобрести непосредственно в Car Master.', config, { callLabel: 'Уточнить наличие и стоимость' }) + `
+    <section class="shell section" id="assortiment" aria-labelledby="inventory-title">
+      <div class="inventory-banner">
+        <h2 id="inventory-title">Масла, антифриз и фильтры <span>в наличии</span></h2>
+        <p>Запчасти и расходники можно купить прямо в автосервисе.</p>
+      </div>
+      ${config.products.map(productCarousel).join('\n')}
+      <p class="product-caption">На карточках — иллюстрации ассортимента. Подходящую позицию и объём уточняйте по телефону.</p>
+    </section>
     <section class="shell section"><div class="readable">
-      <h2>Что можно купить в автосервисе</h2>
+      <h2>Подбор расходников</h2>
       <p>Позвоните перед визитом, чтобы уточнить наличие подходящего масла, антифриза или фильтра и его стоимость.</p>
-      <p>Если вам нужна <a href="/uslugi/zamena-masla/">замена масла</a>, при наличии подходящих позиций расходники можно купить на месте. По вопросам других <a href="/uslugi/zamena-masla/#tehnicheskie-zhidkosti">технических жидкостей</a> уточните условия у мастера.</p>
+      <p>Если вам нужна <a href="/uslugi/zamena-masla/">замена масла</a>, при наличии подходящих позиций расходники можно купить на месте. Также можно <a href="/uslugi/#service-zamena-antifriza">заменить антифриз</a>.</p>
     </div></section>`
   const privacy = `<section class="shell section"><div class="readable"><h1>Конфиденциальность</h1>
     <p>Этот сайт публикует сведения об автосервисе и способы связи. Веб-форм для отправки контактных данных на сайте нет.</p>
@@ -149,10 +175,10 @@ export function makePages(config) {
       const intro = item.description
       const description = tire24 ? 'Шиномонтаж 24 часа на Алтуфьевском шоссе. Сезонная замена и балансировка колёс в Car Master. Телефон и маршрут.' : item.page.description
       const related = item.page.related.map(id => detail.get(id)).filter(Boolean)
-      const content = hero(heading, intro, config) + `
+      const content = hero(heading, intro, config, { highlight: item.priceLabel }) + `
         <section class="shell section"><div class="readable"><h2>Перед визитом</h2><p>${escape(item.page.detail)}</p>
-          <p>${escape(servicePrice(item))}</p><address>${escape(shop.address)}</address></div></section>
-        ${item.id === 'zamena-masla' ? '<section class="shell section" id="tehnicheskie-zhidkosti"><div class="readable"><h2>Масла, фильтры и технические жидкости</h2><p>В сервисе можно купить <a href="/avtomasla/">масло, фильтр или антифриз</a>. Возможность замены других технических жидкостей уточните у мастера.</p></div></section>' : ''}
+          <p>${escape(price)}</p><address>${escape(shop.address)}</address></div></section>
+        ${item.id === 'zamena-masla' ? '<section class="shell section" id="tehnicheskie-zhidkosti"><div class="readable"><h2>Масла, фильтры и технические жидкости</h2><p>В сервисе можно купить <a href="/avtomasla/">масло, фильтр или антифриз</a>. В каталоге есть <a href="/uslugi/#service-zamena-antifriza">замена антифриза</a>.</p></div></section>' : ''}
         <section class="shell section"><h2>Другие услуги сервиса</h2>${cards(related)}</section>`
       return page(serviceUrl(item), title, description, heading, 'service', content, { service: item })
     }),
@@ -234,7 +260,8 @@ export function render(item, config) {
   <meta property="og:url" content="${escape(canonical)}">
   ${config.media[0] ? '<meta property="og:image" content="' + escape(fullUrl(config.site, '/assets/' + config.media[0].file)) + '">' : ''}
   <link rel="icon" href="/assets/brand.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/site.css?v=${config.cssVersion}">
+  ${item.kind === 'retail' && config.products.length ? '<script defer src="/product-carousel.js"></script>' : ''}
   ${!item.utility ? '<script type="application/ld+json">' + schema(item, config, crumbs) + '</script>' : ''}
   ${config.counter ? '<script defer src="/analytics.js" data-counter="' + config.counter + '" data-origin="' + escape(config.site.origin) + '"></script>' : ''}
 </head>

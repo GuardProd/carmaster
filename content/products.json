@@ -1,0 +1,84 @@
+[
+  {
+    "id": "motor-oils",
+    "title": "Моторные масла",
+    "products": [
+      {
+        "name": "G-Energy",
+        "file": "oil-g-energy.webp",
+        "alt": "Моторное масло G-Energy",
+        "width": 1448,
+        "height": 1086
+      },
+      {
+        "name": "ЛУКОЙЛ",
+        "file": "oil-lukoil.webp",
+        "alt": "Моторное масло ЛУКОЙЛ",
+        "width": 1448,
+        "height": 1086
+      },
+      {
+        "name": "Liqui Moly",
+        "file": "oil-liqui-moly.webp",
+        "alt": "Моторное масло Liqui Moly",
+        "width": 1448,
+        "height": 1086
+      },
+      {
+        "name": "Sintec",
+        "file": "oil-sintec.webp",
+        "alt": "Моторное масло Sintec",
+        "width": 1448,
+        "height": 1086
+      },
+      {
+        "name": "ZIC",
+        "file": "oil-zic.webp",
+        "alt": "Моторное масло ZIC",
+        "width": 1448,
+        "height": 1086
+      }
+    ]
+  },
+  {
+    "id": "antifreeze",
+    "title": "Антифризы",
+    "products": [
+      {
+        "name": "Felix",
+        "file": "coolant-felix.webp",
+        "alt": "Антифриз Felix",
+        "width": 1448,
+        "height": 1086
+      },
+      {
+        "name": "Sintec",
+        "file": "coolant-sintec.webp",
+        "alt": "Антифриз Sintec",
+        "width": 1448,
+        "height": 1086
+      },
+      {
+        "name": "Coolstream",
+        "file": "coolant-coolstream.webp",
+        "alt": "Антифриз Coolstream",
+        "width": 1448,
+        "height": 1086
+      },
+      {
+        "name": "G-Energy",
+        "file": "coolant-g-energy.webp",
+        "alt": "Антифриз G-Energy",
+        "width": 1448,
+        "height": 1086
+      },
+      {
+        "name": "ЛУКОЙЛ",
+        "file": "coolant-lukoil.webp",
+        "alt": "Антифриз ЛУКОЙЛ",
+        "width": 1448,
+        "height": 1086
+      }
+    ]
+  }
+]
