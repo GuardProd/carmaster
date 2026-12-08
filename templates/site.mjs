@@ -37,9 +37,13 @@ function contactFacts(config) {
   </dl>`
 }
 
-function images(photo, hero = false) {
+function images(photo, hero = false, className = '') {
   return `<img src="/assets/${escape(photo.file)}" alt="${escape(photo.alt)}" width="${photo.width}" height="${photo.height}"
-    ${hero ? 'class="hero-media" fetchpriority="high"' : 'loading="lazy"'}>`
+    ${hero ? 'class="hero-media" fetchpriority="high"' : 'loading="lazy"' + (className ? ' class="' + className + '"' : '')}>`
+}
+
+function withPhoto(content, photo) {
+  return photo ? `<div class="section-with-photo"><div>${content}</div>${images(photo, false, 'section-photo')}</div>` : content
 }
 
 function productCarousel(group) {
@@ -90,12 +94,11 @@ function benefitCards(hours) {
 
 function hero(heading, description, config, { photo, callLabel = 'Позвонить в Car Master', highlight = '', showLocation = false } = {}) {
   const { shop } = config
-  let side = ''
-  if (photo) side = images(photo, true)
-  else if (showLocation) side = `<div class="hero-location">
+  const location = showLocation ? `<div class="hero-location">
     <span class="hero-location-label">Адрес сервиса</span>
     <address><strong>${escape(shop.streetAddress)}</strong><span>${escape(shop.locality)}, ${escape(shop.postalCode)}</span></address>
-  </div>`
+  </div>` : ''
+  const side = photo ? `<div class="hero-aside">${images(photo, true)}${location}</div>` : location
   return `<section class="hero" aria-labelledby="page-title">
     <div class="shell hero-inner${side ? ' with-side' : ''}">
       <div class="hero-copy">
@@ -113,35 +116,49 @@ function hero(heading, description, config, { photo, callLabel = 'Позвони
 export function makePages(config) {
   const { shop, services, hours, media, counter } = config
   const detail = new Map(services.filter(item => item.page).map(item => [item.id, item]))
+  const photosByPlacement = new Map(media.flatMap(photo => (photo.placements ?? []).map(placement => [placement, photo])))
+  const unplaced = media.filter(photo => !photo.placements?.length)
+  const homePhoto = photosByPlacement.get('home-hero') ?? unplaced[0]
+  const exterior = photosByPlacement.get('contacts')
+  const approachPhotos = media.filter(photo => photo.placements?.includes('contacts-approach'))
   const homeHeading = hours ? 'Круглосуточный автосервис в Алтуфьево' : 'Автосервис в Алтуфьево'
   const homeTitle = hours ? 'Круглосуточный автосервис в Алтуфьево — Car Master' : 'Автосервис в Алтуфьево — Car Master'
   const homeIntro = 'Шиномонтаж, замена масла и ГРМ, сход-развал на Алтуфьевском шоссе.'
-  const home = hero(homeHeading, homeIntro, config, { photo: media[0], showLocation: true, highlight: 'Запчасти, масла и фильтры в наличии' }) + `
-    <section class="shell section" id="services"><h2>Популярные услуги</h2>
+  const home = hero(homeHeading, homeIntro, config, { photo: homePhoto, showLocation: true, highlight: 'Запчасти, масла и фильтры в наличии' }) + `
+    <section class="shell section" id="services">
+      ${withPhoto('<h2>Популярные услуги</h2>', photosByPlacement.get('home-services'))}
       ${cards(services.slice(0, 4), 'home')}<div class="actions"><a class="button" href="/uslugi/">Все услуги</a></div>
     </section>
     <section class="shell section" aria-labelledby="advantages-title">
       <div class="advantages-panel">
-        <h2 id="advantages-title">Что доступно в <span>Car Master</span></h2>
+        ${withPhoto('<h2 id="advantages-title">Что доступно в <span>Car Master</span></h2>', photosByPlacement.get('home-benefits'))}
         <ul class="advantages">${benefitCards(hours)}</ul>
       </div>
     </section>
-    ${media.length > 1 ? '<section class="shell section"><h2>Фото автосервиса</h2><div class="cards">' +
-      media.slice(1).map(photo => images(photo)).join('\n') + '</div></section>' : ''}
-    <section class="shell section" id="contact"><h2>Как добраться</h2>
-      ${contactFacts(config)}<div class="actions">${routeLink(config, 'contacts')}<a class="button" href="/kontakty/">Контакты</a></div>
+    ${unplaced.length > 1 ? '<section class="shell section"><h2>Фото автосервиса</h2><div class="cards">' +
+      unplaced.slice(1).map(photo => images(photo)).join('\n') + '</div></section>' : ''}
+    <section class="shell section" id="contact">
+      ${withPhoto(`<h2>Как добраться</h2>${contactFacts(config)}
+        <div class="actions">${routeLink(config, 'contacts')}<a class="button" href="/kontakty/">Контакты</a></div>`,
+      photosByPlacement.get('home-contact') ?? exterior)}
     </section>`
-  const catalog = `<section class="shell section"><h1>Услуги автосервиса</h1>
-    <p class="lead">${price}</p><p class="eyebrow">Запчасти, масла и фильтры в наличии</p><h2>Перечень услуг</h2>${cards(services, 'catalog')}
+  const catalog = `<section class="shell section">
+    ${withPhoto(`<h1>Услуги автосервиса</h1><p class="lead">${price}</p>
+      <p class="eyebrow">Запчасти, масла и фильтры в наличии</p>`, photosByPlacement.get('catalog'))}
+    <h2>Перечень услуг</h2>${cards(services, 'catalog')}
     <section class="retail-note"><h2>Масла, антифриз и фильтры в наличии</h2><p>Запчасти и расходники можно купить в автосервисе.</p><a href="/avtomasla/#assortiment">Посмотреть масла и антифризы</a></section>
     <div class="actions">${phone(shop, 'catalog', 'Позвонить в сервис')}</div>
   </section>`
-  const contact = `<section class="shell section"><h1>Контакты Car Master</h1>
-    <h2>Адрес, телефон и график</h2>${contactFacts(config)}
-    <div class="actions">${phone(shop, 'contacts', 'Позвонить в сервис')}${routeLink(config, 'contacts')}</div>
-  </section>`
+  const contact = `<section class="shell section">
+    ${withPhoto(`<h1>Контакты Car Master</h1><h2>Адрес, телефон и график</h2>${contactFacts(config)}
+      <div class="actions">${phone(shop, 'contacts', 'Позвонить в сервис')}${routeLink(config, 'contacts')}</div>`, exterior)}
+  </section>
+  ${approachPhotos.length ? `<section class="shell section" aria-labelledby="approach-title">
+    <h2 id="approach-title">Как выглядит здание</h2>
+    <div class="approach-photos">${approachPhotos.map(photo => images(photo, false, 'section-photo')).join('\n')}</div>
+  </section>` : ''}`
   const suppliesHeading = 'Автомасла и расходные материалы в Алтуфьево'
-  const supplies = hero(suppliesHeading, 'Моторные масла, антифриз и фильтры можно приобрести непосредственно в Car Master.', config, { callLabel: 'Уточнить наличие и стоимость' }) + `
+  const supplies = hero(suppliesHeading, 'Моторные масла, антифриз и фильтры можно приобрести непосредственно в Car Master.', config, { photo: photosByPlacement.get('retail'), callLabel: 'Уточнить наличие и стоимость' }) + `
     <section class="shell section" id="assortiment" aria-labelledby="inventory-title">
       <div class="inventory-banner">
         <h2 id="inventory-title">Масла, антифриз и фильтры <span>в наличии</span></h2>
@@ -175,7 +192,8 @@ export function makePages(config) {
       const intro = item.description
       const description = tire24 ? 'Шиномонтаж 24 часа на Алтуфьевском шоссе. Сезонная замена и балансировка колёс в Car Master. Телефон и маршрут.' : item.page.description
       const related = item.page.related.map(id => detail.get(id)).filter(Boolean)
-      const content = hero(heading, intro, config, { highlight: item.priceLabel }) + `
+      const photo = photosByPlacement.get('service:' + item.id) ?? photosByPlacement.get('service')
+      const content = hero(heading, intro, config, { photo, highlight: item.priceLabel }) + `
         <section class="shell section"><div class="readable"><h2>Перед визитом</h2><p>${escape(item.page.detail)}</p>
           <p>${escape(price)}</p><address>${escape(shop.address)}</address></div></section>
         ${item.id === 'zamena-masla' ? '<section class="shell section" id="tehnicheskie-zhidkosti"><div class="readable"><h2>Масла, фильтры и технические жидкости</h2><p>В сервисе можно купить <a href="/avtomasla/">масло, фильтр или антифриз</a>. В каталоге есть <a href="/uslugi/#service-zamena-antifriza">замена антифриза</a>.</p></div></section>' : ''}

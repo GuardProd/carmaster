@@ -7,7 +7,84 @@
   "phoneDisplay": "+7 (925) 819-19-17",
   "hoursConfirmed": true,
   "tireHoursConfirmed": false,
-  "photos": [],
+  "photos": [
+    {
+      "file": "6508-engine-repair.jpg",
+      "alt": "Мастера Car Master работают под капотом автомобиля",
+      "width": 1448,
+      "height": 1086,
+      "placements": [
+        "home-hero"
+      ]
+    },
+    {
+      "file": "6500-mechanic-and-lift.jpg",
+      "alt": "Мастер Car Master рядом с автомобилем на подъёмнике",
+      "width": 1448,
+      "height": 1086,
+      "placements": [
+        "home-services",
+        "catalog"
+      ]
+    },
+    {
+      "file": "6501-workshop.jpg",
+      "alt": "Рабочие боксы автосервиса Car Master",
+      "width": 1448,
+      "height": 1086,
+      "placements": [
+        "home-benefits",
+        "service"
+      ]
+    },
+    {
+      "file": "6491-night-entrance.jpg",
+      "alt": "Освещённый вход в Car Master с вывеской «Автосервис»",
+      "width": 1448,
+      "height": 1086,
+      "placements": [
+        "home-contact",
+        "contacts"
+      ]
+    },
+    {
+      "file": "6492-night-building.jpg",
+      "alt": "Здание автосервиса со стороны улицы вечером",
+      "width": 1448,
+      "height": 1086,
+      "placements": [
+        "contacts-approach"
+      ]
+    },
+    {
+      "file": "6487-address.jpg",
+      "alt": "Адресная табличка дома 18 на фасаде здания",
+      "width": 1086,
+      "height": 1448,
+      "placements": [
+        "contacts-approach"
+      ]
+    },
+    {
+      "file": "6496-car-on-lift.jpg",
+      "alt": "Автомобиль на подъёмнике в ремонтном боксе Car Master",
+      "width": 1448,
+      "height": 1086,
+      "placements": [
+        "service:diagnostika-hodovoy",
+        "service:shod-razval"
+      ]
+    },
+    {
+      "file": "6512-tools.jpg",
+      "alt": "Инструменты на стенде в мастерской Car Master",
+      "width": 1086,
+      "height": 1448,
+      "placements": [
+        "retail"
+      ]
+    }
+  ],
   "routeUrl": "https://yandex.ru/maps/?rtext=~55.858589%2C37.585494&rtt=auto",
   "postalCode": "127562"
 }

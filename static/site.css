@@ -65,6 +65,31 @@ p { color: var(--muted); }
 .hours-badge::before { content: ""; flex: 0 0 .5rem; height: .5rem; border-radius: 50%; background: #35825a; }
 .hero-media { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 1.4rem; }
 
+.approach-photos { display: grid; gap: .9rem; }
+.approach-photos .section-photo { max-height: 20rem; object-position: center 58%; }
+@media (min-width: 43rem) {
+  .approach-photos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.hero-aside { display: grid; gap: .75rem; min-width: 0; }
+.hero-aside .hero-location { min-height: 0; padding: clamp(1rem, 2.7vw, 1.45rem); }
+.section-with-photo {
+  display: grid;
+  align-items: center;
+  gap: clamp(.9rem, 3vw, 1.75rem);
+  margin-bottom: 1rem;
+}
+.section-with-photo > * { min-width: 0; }
+.section-photo {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 1.05rem;
+}
+@media (min-width: 50rem) {
+  .section-with-photo { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+}
+
 .hero-location { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: .7rem; min-height: 12rem; padding: clamp(1.15rem, 4.5vw, 2.75rem); border: 1px solid #e9cfd2; border-radius: 1.5rem; background: radial-gradient(circle at 91% 12%, #efc3bf66, transparent 56%), linear-gradient(145deg, #fffdf9, #f9e6e2); box-shadow: var(--shadow); }
 .hero-location-label { color: #783848; font-size: .9rem; font-weight: 700; }
 .hero-location address { display: grid; gap: .3rem; }
